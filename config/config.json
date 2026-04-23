@@ -1,0 +1,28 @@
+{
+  "_comment": "This is your config.properties equivalent in JSON format.",
+  "_note": "All values here can be overridden by environment variables in env.ts",
+
+  "baseURL": "https://www.restaurantware.com",
+  "browser": "chromium",
+  "headless": false,    
+  "retries": 0,
+  "workers": 2,
+  "env": "production",
+  "implicitWait": 5000,
+  "screenshotOnFailure": true,
+
+  "timeouts": {
+    "_comment": "All values are in milliseconds (ms). 1000ms = 1 second.",
+    "navigation": 30000,
+    "element": 10000,
+    "action": 15000,
+    "assertion": 10000
+  },
+
+  "testData": {
+    "_comment": "Non-sensitive test data. NEVER put passwords here. Use .env files for secrets.",
+    "searchKeyword": "plates",
+    "validEmail": "testuser@example.com",
+    "invalidEmail": "notanemail"
+  }
+}

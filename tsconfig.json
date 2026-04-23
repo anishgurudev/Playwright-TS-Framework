@@ -1,0 +1,34 @@
+{
+  "_comment": "TypeScript compiler settings. Like your pom.xml but for TypeScript.",
+
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "lib": ["ES2020", "DOM"],
+    "strict": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "outDir": "./dist",
+    "rootDir": "./",
+    "baseUrl": ".",
+    "paths": {
+      "@pages/*": ["pages/*"],
+      "@locators/*": ["locators/*"],
+      "@utils/*": ["utils/*"],
+      "@config/*": ["config/*"],
+      "@fixtures/*": ["fixtures/*"]
+    },
+    "skipLibCheck": true
+  },
+
+  "include": [
+    "**/*.ts"
+  ],
+
+  "exclude": [
+    "node_modules",
+    "dist",
+    "reports",
+    "test-results"
+  ]
+}
