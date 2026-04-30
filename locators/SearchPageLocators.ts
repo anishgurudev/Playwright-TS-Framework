@@ -40,10 +40,10 @@ export const SearchPageLocators = {
 
   // ─── PRODUCT GRID ────────────────────────────────────────────────
   // Container for all product cards in the results
-  productGrid: ".product-grid, .search-results, .products-list",
+  productGrid: "div.boost-sd__product-item--no-border",
 
   // Each individual product card in results
-  productItems: ".product-item, .product-card, [data-testid='product-card']",
+  productItems: "div.boost-sd__product-item--no-border",
 
   // Inside each product card:
   productTitle: ".product-title, .product-name, h2.title",

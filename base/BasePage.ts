@@ -202,6 +202,17 @@ export class BasePage {
     return this.page.getByText(text, { exact });
   }
 
+   /**
+   * Get a Locator by text content.
+   *
+   * JAVA EQUIVALENT: driver.findElement(By.xpath("//*[text()='text']"))
+   * Playwright - getByPlaceholder(text,{exact})
+   * @param text - Exact or partial text to search for
+   * @param exact - true = exact match, false = partial match (default)
+   */
+  protected locateByPlaceholder(text:string, exact: boolean= false):Locator{
+    return this.page.getByPlaceholder(text,{exact});
+  }
   /**
    * Get a Locator by ARIA role (accessibility).
    * This is the RECOMMENDED way in Playwright — it's resilient to UI changes!

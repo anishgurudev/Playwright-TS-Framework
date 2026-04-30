@@ -4,8 +4,8 @@
 
   "baseURL": "https://www.restaurantware.com",
   "browser": "chromium",
-  "headless": false,    
-  "retries": 0,
+  "headless": true,    
+  "retries": 1,
   "workers": 2,
   "env": "production",
   "implicitWait": 5000,

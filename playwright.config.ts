@@ -7,7 +7,7 @@
  *   It controls HOW tests run — which browsers, how many
  *   parallel workers, timeouts, retries, reporters, and more.
  *
- * EQUIVALENT IN YOUR JAVA FRAMEWORK:
+ * EQUIVALENT IN MY JAVA FRAMEWORK:
  *   → testng.xml + DriverFactory.java combined.
  *   testng.xml defines which tests to run and browser params.
  *   DriverFactory sets up the browser.

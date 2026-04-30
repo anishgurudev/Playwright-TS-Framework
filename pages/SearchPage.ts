@@ -81,7 +81,7 @@ export class SearchPage extends BasePage {
     this.logger.info("Waiting for search results to load...");
 
     // Wait for the product grid container to appear.
-    await this.waitUtils.waitForVisible(this.productGrid);
+    await this.waitUtils.waitForVisible(this.productGrid.first());
 
     // Wait for at least ONE product item — grid might render before products.
     // This prevents asserting on an empty grid!

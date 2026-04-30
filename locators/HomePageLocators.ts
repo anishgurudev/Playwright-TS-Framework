@@ -67,7 +67,7 @@ export const HomePageLocators = {
 
   // The search input box in the header.
   // Using a specific ID is very reliable — IDs rarely change.
-  searchBox: 'input[type="search"], input[placeholder*="Search"]',
+  searchBox: 'Search',
 
   // The search submit button (magnifying glass icon).
   searchButton: 'button[type="submit"], .search-submit',

@@ -111,7 +111,7 @@ export class HomePage extends BasePage {
     // Now we can use `this.locate()` (defined in BasePage).
     // Each call creates a Locator — a lazy handle to the element.
     this.logo = this.locate(HomePageLocators.logo);
-    this.searchBox = this.locate(HomePageLocators.searchBox);
+    this.searchBox = this.locateByPlaceholder(HomePageLocators.searchBox);
     this.searchButton = this.locate(HomePageLocators.searchButton);
     this.cartIcon = this.locate(HomePageLocators.cartIcon);
     this.cartItemCount = this.locate(HomePageLocators.cartItemCount);
@@ -213,7 +213,7 @@ export class HomePage extends BasePage {
     this.logger.info(`Searching for: "${keyword}"`);
 
     // Wait for search box to be interactive, then fill it.
-    await this.actionUtils.fill(this.searchBox, keyword, "Search Box");
+    await this.actionUtils.fill(this.searchBox, keyword, "Search box ");
 
     // Press Enter instead of clicking button — more reliable.
     // Some sites have autocomplete dropdowns that intercept button clicks.
