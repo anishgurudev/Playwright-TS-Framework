@@ -87,7 +87,7 @@ export const HomePageLocators = {
 
   // Individual product cards inside featured section.
   // IMPORTANT: This matches MULTIPLE elements — like findElements() in Selenium.
-  productCards: ".product-card, .product-item",
+  widgetCards: "div.card-information.product_details",
 
   // Product name/title inside each card.
   productCardTitle: ".product-card .product-title, .product-item h2",
