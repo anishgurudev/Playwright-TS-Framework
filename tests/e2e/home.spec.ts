@@ -93,7 +93,7 @@ test.describe("Home Page", () => {
       // expect() wraps the actual value.
       // .toContain() checks if it includes the expected string.
       expect(title).toContain(
-        (testData["homePage"] as { expectedTitle: string }).expectedTitle
+        (testData["homePage"] as { expectedTitle: string }).expectedTitle,
       );
 
       // ALTERNATE PLAYWRIGHT WAY (works too):
@@ -329,6 +329,6 @@ test("E2E: Search flow from home to results", async ({
   // Soft assertion — logs failure but continues test.
   // JAVA EQUIVALENT: SoftAssert softAssert = new SoftAssert(); softAssert.assertTrue(...)
   expect(resultCount, "Expected results for 'plates' search").toBeGreaterThan(
-    0
+    0,
   );
 });

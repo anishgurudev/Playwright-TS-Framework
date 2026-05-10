@@ -323,7 +323,9 @@ export class HomePage extends BasePage {
    * Check if featured products section is visible.
    */
   async isFeaturedProductsSectionVisible(): Promise<boolean> {
-    return await this.actionUtils.isVisible(this.featuredProductsSection);
+      return this.page.locator(HomePageLocators.featuredProductsSection).isVisible();
+
+    // return await this.actionUtils.isVisible(this.featuredProductsSection);
   }
 
   /**

@@ -83,11 +83,13 @@ export const HomePageLocators = {
   // ─── FEATURED PRODUCTS / CATEGORIES ─────────────────────────────
 
   // Container wrapping all featured product cards.
-  featuredProductsSection: ".featured-products, [data-section='featured']",
+// Add or update the locator for the featured products section
+featuredProductsSection: "main .featured-products, main [data-section='featured']",
 
   // Individual product cards inside featured section.
   // IMPORTANT: This matches MULTIPLE elements — like findElements() in Selenium.
   widgetCards: "div.card-information.product_details",
+  productCards: "div.card-information.product_details",
 
   // Product name/title inside each card.
   productCardTitle: ".product-card .product-title, .product-item h2",

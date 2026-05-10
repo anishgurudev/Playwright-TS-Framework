@@ -62,7 +62,7 @@ export default defineConfig({
   // JAVA EQUIVALENT: ExtentReports + TestListeners.java
   reporter: [
     // 'list' prints each test result in the terminal as tests run.
-    ["list"],
+    ["list"],["allure-playwright",{outputFolder:"reports"}],
 
     // 'html' generates a beautiful HTML report in the 'reports/' folder.
     // open: 'never' means it won't auto-open the browser after tests.
