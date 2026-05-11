@@ -1,15 +1,38 @@
 {
   "name": "playwright-ts-framework",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {},
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
+  "version": "2.0.0",
+  "description": "AI-Powered Self-Healing Playwright + TypeScript automation framework",
+  "author": "Anish Kumar",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "_comment": "── Standard test runs ─────────────────────────────────────────────",
+    "test": "npx playwright test",
+    "test:headed": "npx playwright test --headed",
+    "test:ui": "npx playwright test --ui",
+    "test:debug": "npx playwright test --debug",
+    "test:home": "npx playwright test tests/e2e/home.spec.ts",
+    "test:search": "npx playwright test tests/e2e/search.spec.ts",
+    "test:generated": "npx playwright test generated-tests/",
+    "test:chrome": "npx playwright test --project=chromium",
+    "test:firefox": "npx playwright test --project=firefox",
+    "_comment2": "── Reports ────────────────────────────────────────────────────────",
+    "report": "npx playwright show-report reports/html-report",
+    "_comment3": "── AI Agent scripts ───────────────────────────────────────────────",
+    "generate:tests": "npx ts-node --project tsconfig.scripts.json scripts/generate-tests.ts",
+    "healing:report": "npx ts-node --project tsconfig.scripts.json scripts/show-healing-report.ts",
+    "_comment4": "── Utilities ──────────────────────────────────────────────────────",
+    "codegen": "npx playwright codegen https://www.restaurantware.com",
+    "install:browsers": "npx playwright install"
+  },
   "devDependencies": {
     "@playwright/test": "^1.59.1",
-    "@types/node": "^25.6.0"
+    "@types/node": "^20.19.40",
+    "allure-commandline": "^2.40.0",
+    "allure-playwright": "^3.7.2",
+    "dotenv": "^17.4.2",
+    "groq-sdk": "^1.1.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
   }
 }

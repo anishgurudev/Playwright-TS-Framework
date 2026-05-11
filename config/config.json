@@ -1,28 +1,81 @@
 {
-  "_comment": "This is your config.properties equivalent in JSON format.",
-  "_note": "All values here can be overridden by environment variables in env.ts",
+  "_comment": "Framework configuration. Values here are overridden by environment variables in env.ts.",
 
-  "baseURL": "https://www.restaurantware.com",
-  "browser": "chromium",
-  "headless": true,    
-  "retries": 1,
-  "workers": 2,
-  "env": "production",
-  "implicitWait": 5000,
-  "screenshotOnFailure": true,
+  "baseURL":   "https://www.restaurantware.com",
+  "browser":   "chromium",
+  "headless":  true,
+  "retries":   0,
+  "workers":   2,
+  "env":       "production",
+  "implicitWait":         5000,
+  "screenshotOnFailure":  true,
 
   "timeouts": {
-    "_comment": "All values are in milliseconds (ms). 1000ms = 1 second.",
-    "navigation": 30000,
-    "element": 10000,
-    "action": 15000,
-    "assertion": 10000
+    "_comment":  "All in milliseconds. 1000ms = 1 second.",
+    "navigation":  30000,
+    "element":     10000,
+    "action":      15000,
+    "assertion":   10000
   },
 
   "testData": {
-    "_comment": "Non-sensitive test data. NEVER put passwords here. Use .env files for secrets.",
+    "_comment":     "Non-sensitive test data. NEVER put passwords here.",
     "searchKeyword": "plates",
-    "validEmail": "testuser@example.com",
-    "invalidEmail": "notanemail"
+    "validEmail":    "testuser@example.com",
+    "invalidEmail":  "notanemail"
+  },
+
+  "aiAgent": {
+    "_comment":    "Groq AI QA Agent settings. API key lives in .env — never here.",
+    "model":       "llama-3.3-70b-versatile",
+    "maxTokens":   4096,
+    "temperature": 0.2,
+    "_note_temperature": "Low temperature = deterministic, consistent code output. Range: 0.0–1.0",
+    "requestTimeoutMs":  30000,
+    "maxRetries":  3,
+    "_note_retries": "Groq API retry attempts before giving up (exponential backoff)"
+  },
+
+  "selfHealing": {
+    "_comment":         "Controls the self-healing + learning loop behaviour.",
+    "enabled":          true,
+    "_note_enabled":    "Set false to disable healing (useful to measure flakiness baseline)",
+
+    "maxCandidates":    5,
+    "_note_candidates": "How many alternative selectors Groq returns per healing request",
+
+    "retryAttempts":    3,
+    "_note_retry":      "How many times to try each candidate selector before moving to next",
+
+    "retryDelayMs":     500,
+    "_note_delay":      "Wait between each retry attempt in milliseconds",
+
+    "storeFile":        "healing-store/healed-selectors.json",
+    "_note_store":      "Path to the JSON selector store. Interface-driven: swap for DB without changing callers.",
+
+    "fallbackChain": {
+      "_comment":   "Layer 1 of healing — auto-generated selectors tried BEFORE calling Groq API",
+      "_strategy":  "Multi-selector fallback chain → AI suggestion → validate → store",
+      "enabled":    true,
+      "strategies": [
+        "stored-healed",
+        "data-testid",
+        "aria-role",
+        "aria-label",
+        "placeholder",
+        "css-id",
+        "css-name-attr",
+        "text-content",
+        "xpath-fallback"
+      ],
+      "_note": "Tried in this exact order. Groq only called if ALL of these fail."
+    },
+
+    "reporting": {
+      "logHealingAttempts":  true,
+      "logStoredSelectors":  true,
+      "attachHealingReport": true,
+      "_note": "Healing activity is attached to the Playwright HTML report on failure"
+    }
   }
 }

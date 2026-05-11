@@ -1,64 +1,30 @@
 {
-  "_comment": "Test data for all test scenarios. Non-sensitive values only. Use .env for secrets.",
+  "_comment": "Test data. Non-sensitive values only. Use .env for secrets.",
 
   "homePage": {
-    "expectedTitle": "Restaurantware",
-    "heroBannerText": "Shop Now",
+    "expectedTitle":      "Restaurantware",
     "minimumProductCards": 4,
-    "newsletterEmail": "testsubscriber@example.com"
+    "newsletterEmail":    "testsubscriber@example.com"
   },
 
   "search": {
     "validKeywords": [
-      {
-        "keyword": "plates",
-        "description": "Common item - should return many results",
-        "expectedMinResults": 5
-      },
-      {
-        "keyword": "cups",
-        "description": "Another common item",
-        "expectedMinResults": 3
-      },
-      {
-        "keyword": "bamboo",
-        "description": "Material-based search",
-        "expectedMinResults": 1
-      }
+      { "keyword": "plates",  "description": "Common item",        "expectedMinResults": 5 },
+      { "keyword": "cups",    "description": "Another common item", "expectedMinResults": 3 },
+      { "keyword": "bamboo",  "description": "Material search",     "expectedMinResults": 1 }
     ],
     "invalidKeywords": [
-      {
-        "keyword": "xyzzy123notaproduct",
-        "description": "Nonsense keyword - should return 0 results",
-        "expectedResults": 0
-      },
-      {
-        "keyword": "   ",
-        "description": "Whitespace only - edge case",
-        "expectedBehavior": "no search performed or empty results"
-      }
+      { "keyword": "xyzzy123notaproduct", "description": "Nonsense keyword", "expectedResults": 0 }
     ],
     "sortScenarios": [
-      { "sortBy": "price-asc", "description": "Price: Low to High" },
+      { "sortBy": "price-asc",  "description": "Price: Low to High" },
       { "sortBy": "price-desc", "description": "Price: High to Low" },
-      { "sortBy": "newest", "description": "Newest First" }
+      { "sortBy": "newest",     "description": "Newest First" }
     ]
   },
 
-  "cart": {
-    "maxItemsToAdd": 3
-  },
-
   "user": {
-    "_comment": "Non-sensitive user data. Real credentials go in .env",
-    "testEmail": "automation@example.com",
-    "invalidEmail": "notanemail",
-    "invalidEmailWithDomain": "test@",
-    "shortPassword": "123"
-  },
-
-  "ui": {
-    "expectedFooterLinks": ["Privacy Policy", "Terms of Service", "Contact Us"],
-    "expectedNavLinks": ["Home", "Shop", "About", "Contact"]
+    "testEmail":    "automation@example.com",
+    "invalidEmail": "notanemail"
   }
 }

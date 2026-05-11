@@ -1,0 +1,22 @@
+{
+  "_schema": {
+    "_comment":  "Auto-managed by HealingStore.ts. Do not edit manually.",
+    "_version":  "1.0",
+    "_note":     "Each entry key is a SHA-256 hash of (pageURL + originalSelector). Value is the healed selector + metadata.",
+    "_swap":     "To use a database instead: implement ISelectorStore interface in HealingStore.ts. Zero other files change.",
+    "_example": {
+      "a3f9c1d2...": {
+        "originalSelector":  ".add-to-cart-btn",
+        "healedSelector":    "[data-testid='add-to-cart']",
+        "pageURLPattern":    "restaurantware.com/.*",
+        "healedBy":          "groq-ai",
+        "confidence":        0.95,
+        "usageCount":        3,
+        "firstHealedAt":     "2024-01-15T10:23:15.000Z",
+        "lastUsedAt":        "2024-01-20T09:11:05.000Z",
+        "successRate":       1.0
+      }
+    }
+  },
+  "entries": {}
+}

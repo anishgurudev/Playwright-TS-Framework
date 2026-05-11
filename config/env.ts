@@ -3,106 +3,200 @@
  * FILE: config/env.ts
  * ============================================================
  * PURPOSE:
- *   Reads configuration settings and exposes them as a typed
- *   object for use across the framework.
+ *   Single source of truth for ALL runtime configuration.
+ *   Loads .env secrets first, then merges with config.json,
+ *   then applies CLI/environment variable overrides.
  *
- * EQUIVALENT IN YOUR JAVA FRAMEWORK:
- *   → ConfigReader.java
- *   Just like ConfigReader reads config.properties and provides
- *   getBrowser(), getURL(), getImplicitWait() methods, this file
- *   reads config.json and provides a strongly-typed `config` object.
+ * LOAD ORDER (later = higher priority):
+ *   1. config.json defaults
+ *   2. .env file  (GROQ_API_KEY, BASE_URL, etc.)
+ *   3. process.env overrides  (CI=true, HEADLESS=true, etc.)
  *
- * WHY TYPESCRIPT OVER JAVA HERE:
- *   In Java, you had to manually parse Properties files.
- *   In TypeScript, we import JSON directly — it's built in!
- *   TypeScript also gives us type-safety: if you mistype
- *   `config.baesURL` instead of `config.baseURL`, it's a
- *   compile error, not a runtime bug.
- *
- * USAGE EXAMPLE:
- *   import { config } from './config/env';
- *   console.log(config.baseURL); // "https://www.example.com"
+ * JAVA EQUIVALENT:
+ *   ConfigReader.java reading config.properties + System.getenv()
+ *   But here ALL config — browser, AI, healing — lives in ONE place.
  * ============================================================
  */
 
-// Import the JSON config file directly.
-// TypeScript can import JSON natively — no extra parsing needed.
-import rawConfig from "./config.json";
+// dotenv.config() reads the .env file and loads values into process.env.
+// MUST be called BEFORE reading any process.env.GROQ_API_KEY etc.
+//
+// ⚠️  WHY EXPLICIT PATH?
+//   dotenv.config() with no arguments looks for .env in process.cwd()
+//   (wherever Node.js was launched from). This is unreliable when
+//   Playwright launches workers from different working directories.
+//
+//   Using path.resolve(__dirname, '../.env') gives an ABSOLUTE path
+//   relative to THIS FILE's location (config/env.ts → project root).
+//   This works regardless of where `npx playwright test` is run from.
+import * as path   from 'path';
+import * as dotenv from 'dotenv';
 
-// ─── TYPE DEFINITIONS ─────────────────────────────────────────────
-// We define EXACTLY what shape our config object should have.
-// This is like a Java interface/POJO — it enforces structure.
-// If config.json is missing a required field, TypeScript will warn you.
+const envPath = path.resolve(__dirname, '../.env');
+const result  = dotenv.config({ path: envPath });
 
-type Environment = "production" | "staging" | "development";
-// The | means "or" — this field can only be one of these three values.
-
-type Browser = "chromium" | "firefox" | "webkit";
-// Restricts browser to only valid Playwright browsers.
-
-interface FrameworkConfig {
-  baseURL: string; // The root URL of the app under test
-  browser: Browser; // Which browser to use
-  headless: boolean; // Run with/without UI
-  retries: number; // How many times to retry failed tests
-  workers: number; // Parallel execution threads
-  env: Environment; // Which environment we're testing
-  implicitWait: number; // Default wait time in milliseconds
-  screenshotOnFailure: boolean; // Auto-screenshot on test failure
+if (result.error) {
+  // .env file not found — not a crash, just a warning.
+  // Developers may rely on shell environment variables instead.
+  console.warn(
+    `\n⚠️  Could not load .env file from: ${envPath}` +
+    `\n   Create it by copying: cp .env.example .env` +
+    `\n   Then add your GROQ_API_KEY.\n`
+  );
 }
 
-// ─── ENVIRONMENT OVERRIDE ─────────────────────────────────────────
-// In real projects, you run tests against different environments:
-//   → Development: your local machine
-//   → Staging: pre-production server
-//   → Production: live site
-//
-// We allow overriding the config via ENVIRONMENT VARIABLES.
-// This is essential for CI/CD (Jenkins, GitHub Actions):
-//   BASE_URL=https://staging.example.com npx playwright test
-//
-// process.env is a Node.js built-in that reads system env variables.
+import rawConfig from './config.json';
 
-const envOverrides: Partial<FrameworkConfig> = {
-  // If BASE_URL env var is set, use it. Otherwise use config.json value.
-  baseURL: process.env["BASE_URL"] || rawConfig.baseURL,
+// ─── TYPE DEFINITIONS ─────────────────────────────────────────────────────
 
-  // If BROWSER env var is set, use it. Defaults to 'chromium'.
-  browser: (process.env["BROWSER"] as Browser) || rawConfig.browser,
+type Environment = 'production' | 'staging' | 'development';
+type Browser     = 'chromium'  | 'firefox'  | 'webkit';
 
-  // If HEADLESS env var is set, parse it as boolean. 'true' → true.
-  headless:
-    process.env["HEADLESS"] !== undefined
-      ? process.env["HEADLESS"] === "true"
+/** Core browser / runner settings */
+interface BrowserConfig {
+  baseURL:              string;
+  browser:              Browser;
+  headless:             boolean;
+  retries:              number;
+  workers:              number;
+  env:                  Environment;
+  implicitWait:         number;
+  screenshotOnFailure:  boolean;
+}
+
+/** Groq AI QA Agent settings */
+interface AIAgentConfig {
+  apiKey:           string;   // From GROQ_API_KEY in .env — never in config.json
+  model:            string;
+  maxTokens:        number;
+  temperature:      number;
+  requestTimeoutMs: number;
+  maxRetries:       number;
+}
+
+/** Self-healing loop settings */
+interface SelfHealingConfig {
+  enabled:        boolean;
+  maxCandidates:  number;
+  retryAttempts:  number;
+  retryDelayMs:   number;
+  storeFile:      string;
+  fallbackChain: {
+    enabled:    boolean;
+    strategies: string[];
+  };
+  reporting: {
+    logHealingAttempts:  boolean;
+    logStoredSelectors:  boolean;
+    attachHealingReport: boolean;
+  };
+}
+
+/** The complete framework config exposed to callers */
+export interface FrameworkConfig {
+  browser:     BrowserConfig;
+  aiAgent:     AIAgentConfig;
+  selfHealing: SelfHealingConfig;
+}
+
+// ─── GROQ API KEY VALIDATION ──────────────────────────────────────────────
+// Read GROQ_API_KEY from process.env (set by dotenv from .env file).
+// We do NOT throw here — GroqClient.ts throws lazily only when AI is needed.
+// This lets the framework run normally for non-AI tests without a key.
+const groqApiKey = process.env['GROQ_API_KEY'] ?? '';
+
+if (!groqApiKey && process.env['NODE_ENV'] !== 'test') {
+  console.warn(
+    '\n⚠️  GROQ_API_KEY is not set in your .env file.\n' +
+    '   Self-healing AI suggestions will be disabled.\n' +
+    '   Fallback chain healing still works without a key.\n' +
+    '   Get a free key at: https://console.groq.com\n'
+  );
+}
+
+// ─── BUILD FINAL CONFIG ───────────────────────────────────────────────────
+
+const rawAI      = rawConfig.aiAgent;
+const rawHealing = rawConfig.selfHealing;
+
+export const config: FrameworkConfig = {
+
+  // ── Browser / runner settings ────────────────────────────────────────
+  browser: {
+    baseURL:  process.env['BASE_URL']  ?? rawConfig.baseURL,
+    browser: (process.env['BROWSER']  ?? rawConfig.browser) as Browser,
+    headless: process.env['HEADLESS'] !== undefined
+      ? process.env['HEADLESS'] === 'true'
       : rawConfig.headless,
 
-  // CI environments (like Jenkins) set CI=true automatically.
-  // In CI, we want more retries for stability.
-  retries: process.env["CI"] ? 2 : rawConfig.retries,
+    // CI=true (set automatically by GitHub Actions / Jenkins) → retries=2
+    retries: process.env['CI'] ? 2 : rawConfig.retries,
+    workers: rawConfig.workers,
+    env:     rawConfig.env as Environment,
+
+    implicitWait:        rawConfig.implicitWait,
+    screenshotOnFailure: rawConfig.screenshotOnFailure,
+  },
+
+  // ── AI QA Agent (Groq) ───────────────────────────────────────────────
+  // API key comes ONLY from .env — never hardcoded, never in config.json
+  aiAgent: {
+    apiKey:           groqApiKey,
+    model:            process.env['GROQ_MODEL']  ?? rawAI.model,
+    maxTokens:        rawAI.maxTokens,
+    temperature:      rawAI.temperature,
+    requestTimeoutMs: rawAI.requestTimeoutMs,
+    maxRetries:       rawAI.maxRetries,
+  },
+
+  // ── Self-Healing settings ────────────────────────────────────────────
+  selfHealing: {
+    // Allow disabling healing via env var — useful for CI baseline runs
+    enabled: process.env['HEALING_ENABLED'] !== undefined
+      ? process.env['HEALING_ENABLED'] === 'true'
+      : rawHealing.enabled,
+
+    maxCandidates: parseInt(process.env['HEALING_MAX_CANDIDATES'] ?? '', 10)
+      || rawHealing.maxCandidates,
+
+    retryAttempts: parseInt(process.env['HEALING_RETRY_ATTEMPTS'] ?? '', 10)
+      || rawHealing.retryAttempts,
+
+    retryDelayMs: rawHealing.retryDelayMs,
+    storeFile:    rawHealing.storeFile,
+
+    fallbackChain: {
+      enabled:    rawHealing.fallbackChain.enabled,
+      strategies: rawHealing.fallbackChain.strategies,
+    },
+
+    reporting: {
+      logHealingAttempts:  rawHealing.reporting.logHealingAttempts,
+      logStoredSelectors:  rawHealing.reporting.logStoredSelectors,
+      attachHealingReport: rawHealing.reporting.attachHealingReport,
+    },
+  },
 };
 
-// ─── FINAL CONFIG EXPORT ──────────────────────────────────────────
-// Merge rawConfig with any env variable overrides.
-// The spread operator (...) copies all properties.
-// envOverrides comes SECOND so it takes priority over rawConfig.
-//
-// JAVA EQUIVALENT:
-//   Like having ConfigReader.java check system properties first,
-//   then fall back to config.properties values.
-export const config: FrameworkConfig = {
-  ...rawConfig, // Start with everything from config.json
-  ...envOverrides, // Override with any env vars that were set
-};
+// ─── CONVENIENCE ACCESSORS ────────────────────────────────────────────────
+// Shorthand exports so callers don't always destructure the full config.
+// Usage:  import { browserConfig, aiConfig, healingConfig } from './config/env';
 
-// ─── HELPER: Log current config at startup ────────────────────────
-// Useful for debugging — prints the active config when tests start.
-// Call this from your test fixture if needed.
+export const browserConfig  = config.browser;
+export const aiConfig       = config.aiAgent;
+export const healingConfig  = config.selfHealing;
+
+// ─── STARTUP LOGGER ───────────────────────────────────────────────────────
 export function logConfig(): void {
-  console.log("\n📋 Active Framework Configuration:");
-  console.log(`   🌐 Base URL  : ${config.baseURL}`);
-  console.log(`   🖥️  Browser  : ${config.browser}`);
-  console.log(`   👻 Headless  : ${config.headless}`);
-  console.log(`   🔄 Retries   : ${config.retries}`);
-  console.log(`   ⚡ Workers   : ${config.workers}`);
-  console.log(`   🌍 Env       : ${config.env}\n`);
+  console.log('\n📋 Active Framework Configuration:');
+  console.log(`   🌐 Base URL       : ${config.browser.baseURL}`);
+  console.log(`   🖥️  Browser        : ${config.browser.browser}`);
+  console.log(`   👻 Headless       : ${config.browser.headless}`);
+  console.log(`   🔄 Retries        : ${config.browser.retries}`);
+  console.log(`   ⚡ Workers        : ${config.browser.workers}`);
+  console.log(`   🌍 Env            : ${config.browser.env}`);
+  console.log(`   🤖 AI Model       : ${config.aiAgent.model}`);
+  console.log(`   🔑 Groq Key       : ${config.aiAgent.apiKey ? '✅ set' : '❌ not set'}`);
+  console.log(`   🩹 Self-Healing   : ${config.selfHealing.enabled ? '✅ enabled' : '❌ disabled'}`);
+  console.log(`   📦 Selector Store : ${config.selfHealing.storeFile}\n`);
 }

@@ -1,34 +1,94 @@
 {
-  "_comment": "TypeScript compiler settings. Like your pom.xml but for TypeScript.",
-
+  /**
+   * ============================================================
+   * tsconfig.json — Main TypeScript configuration
+   * ============================================================
+   * PURPOSE:
+   *   Used by:
+   *     1. VS Code / IDE     — IntelliSense, type checking, autocomplete
+   *     2. Playwright Test   — transpiles .ts on the fly (no outDir needed)
+   *     3. ts-node scripts   — tsconfig.scripts.json extends this
+   *
+   * KEY DECISIONS:
+   *   - NO "rootDir" or "outDir" — Playwright doesn't compile to disk.
+   *     Having rootDir causes TypeScript to reject imports that cross
+   *     directory boundaries (e.g. tests/e2e → fixtures/).
+   *
+   *   - "moduleResolution": "node" — required for `require()`-style
+   *     resolution of relative paths (../../fixtures/testFixture).
+   *     Without this, TS uses the newer "bundler" resolution which
+   *     behaves differently for relative imports.
+   *
+   *   - "strict": true — catches real bugs. Never turn this off.
+   *
+   *   - "paths" — optional aliases (@fixtures/*, @pages/*).
+   *     These only work in VS Code. Playwright ignores paths aliases
+   *     at runtime — use relative paths in actual import statements.
+   * ============================================================
+   */
   "compilerOptions": {
-    "target": "ES2020",
-    "module": "commonjs",
-    "lib": ["ES2020", "DOM"],
-    "strict": true,
-    "esModuleInterop": true,
-    "resolveJsonModule": true,
-    "outDir": "./dist",
-    "rootDir": "./",
+    // ── Language level ────────────────────────────────────────────────
+    "target":  "ES2020",    // Node 18+ supports all ES2020 features natively
+    "lib":     ["ES2020", "DOM"],
+
+    // ── Module system ─────────────────────────────────────────────────
+    "module":           "commonjs",  // Node.js uses CommonJS (require/module.exports)
+    "moduleResolution": "node",      // Resolve modules like Node.js does
+    //   "node" = look in node_modules, resolve relative paths correctly
+    //   This is what makes '../../fixtures/testFixture' work.
+
+    // ── Strict type checking ──────────────────────────────────────────
+    "strict":                    true,  // Enables all strict checks below:
+    "noImplicitAny":             true,  //   No implicit `any` type
+    "strictNullChecks":          true,  //   null/undefined must be handled
+    "strictFunctionTypes":       true,  //   Strict function parameter types
+    "noImplicitReturns":         true,  //   All code paths must return a value
+    "noUnusedLocals":            false, //   Off — generated/fixture code has unused vars
+    "noUnusedParameters":        false, //   Off — same reason
+
+    // ── Import helpers ────────────────────────────────────────────────
+    "esModuleInterop":    true,  // Allows: import dotenv from 'dotenv' (not import * as)
+    "resolveJsonModule":  true,  // Allows: import config from './config.json'
+    "allowSyntheticDefaultImports": true, // Companion to esModuleInterop
+
+    // ── Output ────────────────────────────────────────────────────────
+    // NO "outDir" or "rootDir" here intentionally.
+    // Playwright transpiles TypeScript in-memory — it never writes to disk.
+    // Adding rootDir/outDir causes TS2307 "Cannot find module" errors
+    // because rootDir restricts which files can import which.
+    "skipLibCheck": true,  // Skip type checking of .d.ts in node_modules (much faster)
+
+    // ── Path aliases (IDE only) ────────────────────────────────────────
+    // These give you @pages/HomePage instead of ../../pages/HomePage in VS Code.
+    // ⚠️  Playwright does NOT use these at runtime — always use relative paths
+    //     in actual import statements in .ts files.
     "baseUrl": ".",
     "paths": {
-      "@pages/*": ["pages/*"],
+      "@base/*":     ["base/*"],
+      "@pages/*":    ["pages/*"],
       "@locators/*": ["locators/*"],
-      "@utils/*": ["utils/*"],
-      "@config/*": ["config/*"],
-      "@fixtures/*": ["fixtures/*"]
-    },
-    "skipLibCheck": true
+      "@utils/*":    ["utils/*"],
+      "@config/*":   ["config/*"],
+      "@fixtures/*": ["fixtures/*"],
+      "@healing/*":  ["self-healing/*"],
+      "@ai/*":       ["ai-agent/*"]
+    }
   },
 
+  // ── File inclusion ────────────────────────────────────────────────────
+  // Include EVERY .ts file in the project.
+  // This ensures VS Code indexes all files for go-to-definition,
+  // and Playwright can type-check across directory boundaries.
   "include": [
     "**/*.ts"
   ],
 
+  // ── File exclusion ────────────────────────────────────────────────────
   "exclude": [
-    "node_modules",
-    "dist",
-    "reports",
-    "test-results"
+    "node_modules",   // Never check dependencies
+    "dist",           // Compiled output (if ever generated)
+    "dist-scripts",   // ts-node script output
+    "test-results",   // Playwright artifacts
+    "reports"         // Generated reports
   ]
 }
